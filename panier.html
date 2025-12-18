@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mon Panier - Sutura</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&display=swap" rel="stylesheet">
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-database-compat.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <style>
+        body {
+            font-family: 'Montserrat';
+            padding: 20px;
+            background: #f4f4f4;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+        }
+
+        .item {
+            display: flex;
+            justify-content: space-between;
+            border-bottom: 1px solid #eee;
+            padding: 10px 0;
+        }
+
+        input {
+            width: 100%;
+            padding: 10px;
+            margin: 10px 0;
+        }
+
+        .btn {
+            background: black;
+            color: white;
+            padding: 15px;
+            border: none;
+            width: 100%;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        #receipt {
+            display: none;
+            padding: 20px;
+            text-align: center;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h2>VOTRE PANIER</h2>
+        <div id="list"></div>
+        <h3>Total: <span id="total">0</span> FCFA</h3>
+        <input type="text" id="name" placeholder="Votre Nom">
+        <input type="text" id="phone" placeholder="Votre Téléphone">
+        <button class="btn" onclick="order()">COMMANDER & REÇU PDF</button>
+    </div>
+
+    <div id="receipt">
+        <h1>SUTURA NIGER</h1>
+        <p id="r-date"></p>
+        <p id="r-name"></p>
+        <hr>
+        <div id="r-items"></div>
+        <h2 id="r-total"></h2>
+    </div>
+
+    <script>
+        const firebaseConfig = {
+            apiKey: "AIzaSyC3EIvG4VN_WJDrydS8AJf0hDVSPtcvOsQ",
+            authDomain: "sutura-niger.firebaseapp.com",
+            databaseURL: "https://sutura-niger-default-rtdb.firebaseio.com",
+            projectId: "sutura-niger",
+            storageBucket: "sutura-niger.firebasestorage.app",
+            messagingSenderId: "601105750522",
+            appId: "1:601105750522:web:9e0946a10db11b93ef6c43"
+        };
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.database();
+
+        function load() {
+            let cart = JSON.parse(localStorage.getItem('cart')) || [];
+            let list = document.getElementById('list'); let total = 0;
+            list.innerHTML = "";
+            cart.forEach(i => {
+                list.innerHTML += `<div class="item"><span>${i.title}</span><b>${i.price} F</b></div>`;
+                total += parseInt(i.price);
+            });
+            document.getElementById('total').innerText = total;
+        }
+
+        async function order() {
+            const name = document.getElementById('name').value;
+            const phone = document.getElementById('phone').value;
+            let cart = JSON.parse(localStorage.getItem('cart')) || [];
+            if (!name || cart.length === 0) return alert("Panier vide ou nom manquant");
+
+            const date = new Date().toLocaleDateString();
+            const total = document.getElementById('total').innerText;
+
+            // Envoi Cloud
+            await db.ref('invoices').push({ customer: name, total: total + " F", date: date, phone: phone });
+
+            // PDF
+            document.getElementById('r-date').innerText = "Date: " + date;
+            document.getElementById('r-name').innerText = "Client: " + name;
+            document.getElementById('r-total').innerText = "Total: " + total + " FCFA";
+            const r = document.getElementById('receipt'); r.style.display = "block";
+            await html2pdf().from(r).save('Recu_Sutura.pdf');
+            r.style.display = "none";
+
+            localStorage.removeItem('cart');
+            alert("Merci ! Commande reçue.");
+            window.location.href = "index.html";
+        }
+        window.onload = load;
+    </script>
+</body>
+
+</html>

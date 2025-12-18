@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Boutique - Sutura</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Syncopate:wght@400;700&family=Montserrat:wght@300;600&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-database-compat.js"></script>
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Montserrat';
+            background: #f9f9f9;
+            padding-top: 80px;
+        }
+
+        .nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            background: #000;
+            padding: 15px;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .logo {
+            font-family: 'Syncopate';
+            color: white;
+            text-decoration: none;
+            font-size: 1.2rem;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 20px;
+            padding: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .card {
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+
+        .card img {
+            width: 100%;
+            height: 300px;
+            object-fit: cover;
+        }
+
+        .card h3 {
+            font-size: 0.9rem;
+            margin: 10px 0;
+        }
+
+        .price {
+            color: #E05206;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        .btn {
+            background: #000;
+            color: white;
+            border: none;
+            padding: 10px;
+            width: 80%;
+            border-radius: 20px;
+            cursor: pointer;
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+
+<body>
+    <nav class="nav">
+        <a href="index.html" class="logo">SUTURA</a>
+        <a href="panier.html" style="color:white; text-decoration:none;"><i class="fas fa-shopping-bag"></i> <span
+                id="count">0</span></a>
+    </nav>
+
+    <div class="grid" id="grid"></div>
+
+    <script>
+        const firebaseConfig = {
+            apiKey: "AIzaSyC3EIvG4VN_WJDrydS8AJf0hDVSPtcvOsQ",
+            authDomain: "sutura-niger.firebaseapp.com",
+            databaseURL: "https://sutura-niger-default-rtdb.firebaseio.com",
+            projectId: "sutura-niger",
+            storageBucket: "sutura-niger.firebasestorage.app",
+            messagingSenderId: "601105750522",
+            appId: "1:601105750522:web:9e0946a10db11b93ef6c43"
+        };
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.database();
+
+        db.ref('products').on('value', snap => {
+            const grid = document.getElementById('grid'); grid.innerHTML = "";
+            const data = snap.val();
+            for (let id in data) {
+                grid.innerHTML += `
+                    <div class="card">
+                        <img src="${data[id].img}">
+                        <h3>${data[id].title}</h3>
+                        <div class="price">${data[id].price} FCFA</div>
+                        <button class="btn" onclick="addToCart('${data[id].title}', ${data[id].price}, '${data[id].img}')">AJOUTER</button>
+                    </div>`;
+            }
+        });
+
+        function addToCart(title, price, img) {
+            let cart = JSON.parse(localStorage.getItem('cart')) || [];
+            cart.push({ title, price, img });
+            localStorage.setItem('cart', JSON.stringify(cart));
+            updateCount();
+            alert("Ajouté !");
+        }
+        function updateCount() {
+            let cart = JSON.parse(localStorage.getItem('cart')) || [];
+            document.getElementById('count').innerText = cart.length;
+        }
+        window.onload = updateCount;
+    </script>
+</body>
+
+</html>
